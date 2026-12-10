@@ -443,8 +443,6 @@ function App() {
       setSending(true)
       setSubmitted(false)
       setSendError(false)
-      const controller = new AbortController()
-      const timeoutId = window.setTimeout(() => controller.abort(), 15000)
 
       void fetch('https://formsubmit.co/ajax/azaidigitalstudio@gmail.com', {
         method: 'POST',
@@ -452,7 +450,6 @@ function App() {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        signal: controller.signal,
         body: JSON.stringify({
           name,
           email,
@@ -471,7 +468,6 @@ function App() {
         }),
       })
         .then(async (response) => {
-          window.clearTimeout(timeoutId)
           const result = await response.json().catch(() => null)
           if (!response.ok || result?.success === false) throw new Error('Falha no serviço de envio')
           setSending(false)
@@ -481,7 +477,6 @@ function App() {
           window.setTimeout(() => setSubmitted(false), 7000)
         })
         .catch(() => {
-          window.clearTimeout(timeoutId)
           setSending(false)
           setSubmitted(false)
           setSendError(true)
