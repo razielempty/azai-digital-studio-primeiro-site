@@ -1,0 +1,19 @@
+AZAI Digital Studio - Proprietary License
+
+Copyright (c) 2026 Raziel Macedo
+
+All rights reserved.
+
+The source code, design, visual identity, text, images and other content in this
+repository are the exclusive property of Raziel Macedo.
+
+No one may copy, reproduce, distribute, publish, sell, sublicense, modify,
+reverse engineer, decompile or create derivative works from this project,
+in whole or in part, without prior written permission from Raziel Macedo.
+
+Viewing this repository on GitHub does not grant any license or ownership
+rights. No third party may use this project or its materials for commercial or
+personal purposes.
+
+Unauthorized use may result in civil and criminal liability under applicable
+law.
