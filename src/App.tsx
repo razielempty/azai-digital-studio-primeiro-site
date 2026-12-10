@@ -54,6 +54,13 @@ const translations = {
     formPlaceholderName: 'Como podemos chamar você?',
     formPlaceholderAbout: 'Fale um pouco sobre seus objetivos...',
     projectOptions: ['Selecione uma opção', 'Site institucional', 'E-commerce', 'Landing page', 'Outro projeto'],
+    maintenanceTitle: 'Continuidade após a entrega',
+    maintenanceOneTime: 'Entrega pontual',
+    maintenanceOneTimeDescription: 'Site concluído e entregue, sem contrato recorrente.',
+    maintenanceEssential: 'Plano Essencial',
+    maintenanceEssentialDescription: 'Atualizações de conteúdo, ajustes pontuais, suporte prioritário e acompanhamento técnico do site.',
+    maintenanceOneTimeValue: 'Entrega pontual — sem plano adicional',
+    maintenanceEssentialValue: 'Plano Essencial — R$ 80/mês',
   },
   en: {
     skip: 'Skip to content',
@@ -92,6 +99,13 @@ const translations = {
     formPlaceholderName: 'What should we call you?',
     formPlaceholderAbout: 'Tell us a little about your goals...',
     projectOptions: ['Select an option', 'Institutional website', 'E-commerce', 'Landing page', 'Other project'],
+    maintenanceTitle: 'Post-launch continuity',
+    maintenanceOneTime: 'One-time delivery',
+    maintenanceOneTimeDescription: 'Website completed and delivered, with no recurring contract.',
+    maintenanceEssential: 'Essential Plan',
+    maintenanceEssentialDescription: 'Content updates, small adjustments, priority support and technical website monitoring.',
+    maintenanceOneTimeValue: 'One-time delivery — no additional plan',
+    maintenanceEssentialValue: 'Essential Plan — R$ 80/month',
   },
 } as const
 
@@ -416,15 +430,15 @@ function App() {
     const phone = String(data.get('phone') || '').trim()
     const message = String(data.get('message') || '').trim()
     const project = String(data.get('project') || '').trim()
-    if (name.length < 2) nextErrors.name = 'Informe seu nome.'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextErrors.email = 'Informe um e-mail válido.'
+    if (name.length < 2) nextErrors.name = language === 'pt' ? 'Informe seu nome.' : 'Please enter your name.'
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextErrors.email = language === 'pt' ? 'Informe um e-mail válido.' : 'Please enter a valid email.'
     const phoneDigits = phone.replace(/\D/g, '')
-    if (phoneDigits.length < 10 || phoneDigits.length > 11) nextErrors.phone = 'Informe um número válido com DDD.'
-    if (!project) nextErrors.project = 'Selecione o tipo de projeto.'
-    if (message.length < 10) nextErrors.message = 'Conte um pouco mais sobre seu projeto.'
+    if (phoneDigits.length < 10 || phoneDigits.length > 11) nextErrors.phone = language === 'pt' ? 'Informe um número válido com DDD.' : 'Please enter a valid phone number.'
+    if (!project) nextErrors.project = language === 'pt' ? 'Selecione o tipo de projeto.' : 'Please select a project type.'
+    if (message.length < 10) nextErrors.message = language === 'pt' ? 'Conte um pouco mais sobre seu projeto.' : 'Tell us a little more about your project.'
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length === 0) {
-      const maintenance = String(data.get('maintenance') || 'Entrega pontual — sem plano adicional')
+      const maintenance = String(data.get('maintenance') || copy.maintenanceOneTimeValue)
       const form = event.currentTarget
       setSending(true)
       setSubmitted(false)
@@ -679,7 +693,7 @@ function App() {
             <input type="hidden" name="_template" value="table" />
             <input type="hidden" name="_captcha" value="false" />
             <input type="hidden" name="Recebido em" value="" />
-            {sendError && <div className="submit-error" role="alert"><b>Não foi possível concluir o envio</b><span>Tente novamente ou use o e-mail abaixo.</span></div>}
+            {sendError && <div className="submit-error" role="alert"><b>{language === 'pt' ? 'Não foi possível concluir o envio' : 'The request could not be sent'}</b><span>{language === 'pt' ? 'Tente novamente ou use o e-mail abaixo.' : 'Please try again or use the email below.'}</span></div>}
             <label>{copy.formName}<input name="name" autoComplete="name" placeholder={copy.formPlaceholderName} aria-invalid={!!errors.name} /><small>{errors.name}</small></label>
             <label>{copy.formEmail}<input name="email" type="email" autoComplete="email" inputMode="email" placeholder="voce@empresa.com" aria-invalid={!!errors.email} /><small>{errors.email}</small></label>
             <label>{copy.formPhone}
@@ -694,16 +708,16 @@ function App() {
               <small>{errors.project}</small>
             </label>
             <fieldset className="maintenance-options">
-              <legend>Continuidade após a entrega</legend>
+              <legend>{copy.maintenanceTitle}</legend>
               <label className="maintenance-choice">
-                <input type="radio" name="maintenance" value="Entrega pontual — sem plano adicional" defaultChecked />
-                <span><b>Entrega pontual</b><small>Site concluído e entregue, sem contrato recorrente.</small></span>
+                <input type="radio" name="maintenance" value={copy.maintenanceOneTimeValue} defaultChecked />
+                <span><b>{copy.maintenanceOneTime}</b><small>{copy.maintenanceOneTimeDescription}</small></span>
               </label>
               <label className="maintenance-choice featured-maintenance">
-                <input type="radio" name="maintenance" value="Plano Essencial — R$ 80/mês" />
+                <input type="radio" name="maintenance" value={copy.maintenanceEssentialValue} />
                 <span>
-                  <b>Plano Essencial <strong>R$ 80/mês</strong></b>
-                  <small>Atualizações de conteúdo, ajustes pontuais, suporte prioritário e acompanhamento técnico do site.</small>
+                  <b>{copy.maintenanceEssential} <strong>{language === 'pt' ? 'R$ 80/mês' : 'R$ 80/month'}</strong></b>
+                  <small>{copy.maintenanceEssentialDescription}</small>
                 </span>
               </label>
             </fieldset>
@@ -733,10 +747,10 @@ function App() {
                     <path className="submit-check" d="M38 51l8 8 17-18" />
                   </svg>
                 </div>
-                <p>Solicitação recebida</p>
-                <h2 id="submit-title">Seu projeto começou aqui.</h2>
-                <span>A AZAI recebeu os detalhes e entrará em contato em breve.</span>
-                <button type="button" onClick={() => setSubmitted(false)}>Concluir <b>↗</b></button>
+                <p>{language === 'pt' ? 'Solicitação recebida' : 'Request received'}</p>
+                <h2 id="submit-title">{language === 'pt' ? 'Seu projeto começou aqui.' : 'Your project starts here.'}</h2>
+                <span>{language === 'pt' ? 'A AZAI recebeu os detalhes e entrará em contato em breve.' : 'AZAI received your details and will get in touch soon.'}</span>
+                <button type="button" onClick={() => setSubmitted(false)}>{language === 'pt' ? 'Concluir' : 'Done'} <b>↗</b></button>
               </m.div>
             </div>
           )}
