@@ -515,29 +515,6 @@ function App() {
           <a className="h-skip" href="#conteudo">{copy.skip}</a>
           <header className={scrolled ? 'h-header is-scrolled' : 'h-header'}>
             <a className="h-logo" href="#inicio" aria-label="AZAI Digital Studio, início"><Mark id="gLogo" /><b>AZAI</b><span>Digital Studio</span></a>
-            <div className="h-language-mobile" aria-label="Idioma / Language">
-              <button
-                type="button"
-                className="h-language-trigger"
-                aria-haspopup="dialog"
-                aria-expanded={languageOpen}
-                onClick={() => setLanguageOpen((open) => !open)}
-              >
-                <span className="h-language-flag"><LanguageFlag country={language === 'pt' ? 'br' : 'us'} /></span>
-                <b>{language === 'pt' ? 'PT' : 'EN'}</b>
-                <i aria-hidden="true">⌄</i>
-              </button>
-              {languageOpen && (
-                <div className="h-language-panel" role="dialog" aria-label="Selecionar idioma">
-                  <button type="button" className={language === 'pt' ? 'h-language-option selected' : 'h-language-option'} onClick={() => { setLanguage('pt'); setLanguageOpen(false) }}>
-                    <span className="h-language-flag"><LanguageFlag country="br" /></span><b>Português</b>
-                  </button>
-                  <button type="button" className={language === 'en' ? 'h-language-option selected' : 'h-language-option'} onClick={() => { setLanguage('en'); setLanguageOpen(false) }}>
-                    <span className="h-language-flag"><LanguageFlag country="us" /></span><b>English</b>
-                  </button>
-                </div>
-              )}
-            </div>
             <button className="h-burger" aria-expanded={menuOpen} aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} onClick={() => setMenuOpen(v => !v)}><i /><i /></button>
             <nav className={menuOpen ? 'h-nav open' : 'h-nav'} aria-label="Menu principal">
               {links.map(([href, label], i) => <a key={href} className="h-link" href={href} style={{ '--i': i } as CSSProperties} onClick={close}>{label}</a>)}
