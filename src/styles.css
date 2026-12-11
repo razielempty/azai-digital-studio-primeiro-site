@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap');
+.h-language-mobile{display:none}
 :root{--line:#293451}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
@@ -91,7 +92,12 @@ background:rgba(7,11,24,.35);color:var(--fg);font-family:'Geist',system-ui,sans-
 .h-foot{border-top:1px solid var(--ln);padding:40px 0;font-size:14px;color:var(--mut)}.h-foot .h-wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.h-foot div{display:flex;gap:28px}
 @media(max-width:820px){
  .h-mark-core{width:86%}.h-bigA{width:118%;height:118px;margin:-18px -9% -16px}.h-vword{font-size:32px;height:38px;line-height:38px}.h-mark-core small{font-size:8px}
-.h-burger{display:flex}.h-header{height:64px}
+.h-burger{display:none}.h-header{height:64px}
+.h-language-mobile{display:block;position:relative;margin-left:auto}
+.h-language-mobile .h-language-trigger{height:40px;min-width:82px;padding:0 8px;gap:6px}
+.h-language-mobile .h-language-flag{width:30px;height:20px}
+.h-language-mobile .h-language-panel{position:fixed;z-index:90;top:58px;right:var(--px);left:auto;width:min(250px,calc(100vw - 40px));grid-template-columns:1fr 1fr}
+.h-nav{display:none}
 .h-nav{position:fixed;inset:64px 0 0;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:0;padding:12px var(--px) calc(28px + env(safe-area-inset-bottom));background:rgba(7,11,24,.98);font-size:clamp(34px,10vw,48px);letter-spacing:-.03em;color:var(--fg);opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility .5s}
 .h-nav.open{opacity:1;visibility:visible}.h-nav .h-link{padding:14px 0;width:100%;border-bottom:1px solid var(--ln);transform:translateY(14px);opacity:0;transition:transform .8s var(--ease),opacity .8s var(--ease);transition-delay:calc(var(--i)*60ms);background:none}
 .h-nav.open .h-link{transform:none;opacity:1}.h-nav .h-btn{width:100%;margin-top:auto;min-height:56px;font-size:17px}
