@@ -121,3 +121,7 @@ Este projeto e propriedade exclusiva de **Raziel Macedo**.
 
 O uso, copia, modificacao ou distribuicao nao autorizada nao e permitido.
 Consulte [LICENSE.txt](./LICENSE.txt) para obter os termos completos.
+
+## Studio Flow — portal colaborativo
+
+A terceira demonstração (`#portal`) simula a operação de um studio de beleza: agenda, cadastro de clientes fictícios, catálogo de serviços editável, indicadores financeiros e regras de automação. O modo cliente cria reservas simuladas no mesmo estado do portal da equipe, com verificação de conflito de horários e ações de confirmação, conclusão e cancelamento. Não usa dados reais, autenticação, banco de dados ou serviços externos; as alterações existem apenas durante a sessão da demonstração.

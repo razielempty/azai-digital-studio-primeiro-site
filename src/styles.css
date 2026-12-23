@@ -355,3 +355,8 @@ dialog.submit-modal .submit-modal-card{width:100%;min-height:min(520px,calc(100d
 .architecture-project-meta{grid-template-columns:44px 1fr}
 @media(max-width:820px){.h-hero-copy,.h-hero-vis{grid-column:1/-1!important}}
 .h-arr{display:inline-block;flex:none;vertical-align:middle}
+
+/* Third concept: a genuine screenshot from the interactive portal demo. */
+@media(min-width:901px){.h-card:nth-child(3){grid-column:1/10;margin-top:clamp(0px,2vw,30px)}}
+.h-card:nth-child(3) .h-img{aspect-ratio:16/10;background:#f4f6f2}
+.h-card:nth-child(3) .h-img img{object-fit:cover;object-position:top left;filter:none}

@@ -1,7 +1,7 @@
 export type Language = 'pt' | 'en'
 export type ContactField = 'name' | 'email' | 'phone' | 'project' | 'message'
 export type ContactErrors = Partial<Record<ContactField, string>>
-export const projectIds = ['institutional', 'ecommerce', 'landing', 'other'] as const
+export const projectIds = ['institutional', 'ecommerce', 'landing', 'portal', 'other'] as const
 
 const errors = {
   pt: {
