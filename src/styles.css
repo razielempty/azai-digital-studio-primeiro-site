@@ -298,3 +298,60 @@ background:rgba(7,11,24,.35);color:var(--fg);font-family:'Geist',system-ui,sans-
 }
 @media(max-width:380px){.h-logo span{display:none}}
 @media(prefers-reduced-motion:reduce){.h-track{animation:none}.h-bigA{animation:none}}
+
+/* Conversão, acessibilidade e fotografias dos projetos conceituais. */
+.h-mobile-contact{display:none}
+.h-img{position:relative}
+.h-demo-label{position:absolute;left:16px;bottom:16px;max-width:calc(100% - 32px);padding:7px 11px;background:rgba(7,11,24,.88);color:#e6edfb;border:1px solid rgba(223,231,247,.18);border-radius:4px;font-size:11px;line-height:1.4;letter-spacing:.03em}
+.h-form-privacy{color:var(--mut);font-size:13px;margin:0;line-height:1.65}
+.contact-form .h-consent{display:flex;align-items:flex-start;gap:12px;color:var(--fg);font-size:13px;letter-spacing:0;text-transform:none;line-height:1.6;padding:14px 15px;border:1px solid var(--ln);border-radius:4px}
+.contact-form .h-consent input{flex:0 0 auto;min-height:0!important;width:18px;height:18px;accent-color:var(--ac);margin:3px 0 0}
+.h-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.submit-error a{overflow-wrap:anywhere;text-decoration:underline}
+dialog.submit-modal{position:fixed;inset:0;width:min(460px,calc(100vw - 32px));height:auto;max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;background:transparent;backdrop-filter:none;overflow:auto;color:var(--fg)}
+dialog.submit-modal::backdrop{background:rgba(3,6,16,.72);backdrop-filter:blur(8px)}
+dialog.submit-modal:not([open]){display:none}
+dialog.submit-modal .submit-modal-card{width:100%;min-height:min(520px,calc(100dvh - 48px));padding:clamp(22px,5vw,38px);border-radius:8px}
+.commerce-demo :focus-visible,.architecture-demo :focus-visible{outline:2px solid #967453;outline-offset:4px}
+.commerce-cart{position:absolute;right:4.5%;top:calc(100% + 4px);width:min(380px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:#fbf8f4;border:1px solid #ddd4ca;box-shadow:0 20px 60px rgba(23,18,15,.16);padding:20px;z-index:100}
+.cart-title,.cart-row,.cart-total{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cart-title h2{font-size:22px;margin:0}.cart-title button{font-size:23px;border:0;background:none;cursor:pointer}
+.cart-row{padding:16px 0;border-bottom:1px solid #ddd4ca}.cart-row small{display:block;margin-top:4px;color:#69615b}
+.cart-quantity{display:flex;align-items:center;gap:8px}.cart-quantity button{width:32px;height:32px;border:1px solid #ddd4ca;background:transparent;font-size:18px;cursor:pointer}
+.cart-total{margin:18px 0}.commerce-cart>small{display:block;color:#69615b;line-height:1.5}
+.commerce-search{display:grid;gap:6px;font-size:11px;color:#69615b;min-width:min(100%,220px)}
+.commerce-search input{width:100%;min-height:42px;border:1px solid #d8cec4;background:transparent;padding:10px 12px;border-radius:4px}
+.commerce-product-image img{object-fit:cover}.commerce-product>button:hover{background:#eaded4}
+.architecture-project a:focus-visible{outline-offset:6px}
+@media(max-width:1050px) and (min-width:821px){.h-nav{gap:16px}.h-header{padding-inline:28px}.h-language{margin-left:0}.h-logo span{display:none}}
+@media(max-width:820px){
+  .h-header{gap:8px;padding-inline:var(--px)}
+  .h-mobile-contact{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:40px;border:1px solid var(--ln2);padding:0 10px;border-radius:999px;font-size:12px;font-weight:600}
+  .h-hero-grid{grid-template-columns:1fr;gap:20px}
+  .h-hero-copy,.h-hero-vis{grid-column:1/-1;min-width:0}
+  .h-stats,.h-ben{grid-template-columns:1fr}
+  .h-ben>*{margin-top:0!important}
+  .h-demo-label{left:10px;bottom:10px}
+  .h-mark-core{width:84%}
+  .h-vis{width:min(100%,380px)}
+  .commerce-section-title{align-items:stretch;gap:18px;flex-direction:column}
+  .commerce-cart{right:16px}
+  .commerce-product-image{height:auto;aspect-ratio:4/5}
+  .commerce-hero-copy h1,.commerce-campaign-copy h2,.commerce-editorial h2,.commerce-section-title h2,.commerce-project h2{letter-spacing:-.045em;overflow-wrap:anywhere}
+}
+@media(max-width:420px){
+  .h-header{padding-inline:14px}
+  .h-logo{gap:6px}
+  .h-logo span{display:none}
+  .h-logo svg{width:24px}
+  .h-language-mobile .h-language-trigger{min-width:72px;padding-inline:5px}
+  .h-language-mobile .h-language-flag{width:24px;height:17px}
+  .h-mobile-contact{padding-inline:9px}
+  .architecture-hero-copy h1,.architecture-contact h2{font-size:clamp(40px,13vw,58px);letter-spacing:-.055em}
+  .architecture-project-large .architecture-project-image,.architecture-project-offset .architecture-project-image{height:auto;aspect-ratio:4/5}
+  .architecture-journal article{grid-template-columns:92px 1fr 38px;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){.architecture-demo *,.commerce-demo *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.architecture-project-meta{grid-template-columns:44px 1fr}
+@media(max-width:820px){.h-hero-copy,.h-hero-vis{grid-column:1/-1!important}}
+.h-arr{display:inline-block;flex:none;vertical-align:middle}
