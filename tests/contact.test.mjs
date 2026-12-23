@@ -22,3 +22,8 @@ test('requires explicit positive provider confirmation', () => {
   assert.equal(confirmedSubmission(true, { success: true }), true)
   assert.equal(confirmedSubmission(true, { success: 'true' }), true)
 })
+
+test('accepts collaborative portal interest in both languages', () => {
+  assert.deepEqual(validateContact({ ...valid, project: 'portal' }, 'pt'), {})
+  assert.deepEqual(validateContact({ ...valid, project: 'portal' }, 'en'), {})
+})
