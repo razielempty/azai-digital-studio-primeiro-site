@@ -31,7 +31,9 @@ visuais de sites institucionais e lojas virtuais.
 - Menu e navegacao adaptados para dispositivos moveis
 - Demonstracoes de projetos de arquitetura e e-commerce
 - Secoes de servicos, processo, duvidas e contato
-- Formulario com validacao de campos
+- Formulário com validação de campos e telefone internacional, confirmação real do serviço e opt-in opcional de marketing pelo WhatsApp
+- Demonstrações com imagens conceituais geradas para este projeto; não representam clientes ou produtos reais
+- Sacola e busca de produtos demonstrativas, sem pagamento real
 - Animacoes com Framer Motion
 - Deploy automatico com GitHub Pages
 
@@ -50,13 +52,13 @@ visuais de sites institucionais e lojas virtuais.
 
 ### Requisitos
 
-- Node.js 18 ou superior
+- Node.js 22.13 ou superior (22 LTS recomendado)
 - npm
 
 ### Comandos
 
 ```powershell
-npm install
+npm ci
 npm run dev
 ```
 
@@ -69,6 +71,7 @@ http://localhost:5173
 ### Gerar versao de producao
 
 ```powershell
+npm test
 npm run build
 npm run preview
 ```
@@ -80,14 +83,37 @@ src/
   App.tsx
   main.tsx
   styles.css
+  contact.ts
+tests/
+  contact.test.mjs
 
 public/
   favicon.svg
   azai-logo.png
+  portfolio/          # WebP otimizados dos conceitos
 
 .github/
   workflows/deploy.yml
+  workflows/ci.yml
 ```
+
+## Formulário e privacidade
+
+O site usa FormSubmit para solicitações de orçamento, com envio para o e-mail
+comercial existente. O formulário só mostra sucesso quando a API confirma a
+aceitação; a entrega final à caixa de entrada depende do serviço. Antes da
+publicação, realize um envio de teste autorizado e confirme que a caixa de
+entrada está ativada.
+
+O opt-in de mensagens comerciais via WhatsApp é opcional e desmarcado por padrão.
+A solicitação registra a resposta, texto mostrado e data/hora; não envia
+mensagens pelo WhatsApp nem integra automaticamente a fila de prospecção.
+Antes de usar um opt-in, confirme o registro e a ausência de revogação.
+A AZAI deve disponibilizar sua política de privacidade e manter um processo
+de atendimento de pedidos de retirada do consentimento.
+
+O portfólio apresenta conceitos: as imagens foram geradas para ilustração e
+não são fotografias de projetos executados nem produtos em comercialização.
 
 ## Direitos e licenca
 
