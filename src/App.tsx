@@ -1,5 +1,6 @@
 import { type CSSProperties, type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from 'framer-motion'
+import PortalDemo from './PortalDemo'
 import { confirmedSubmission, projectIds, validateContact, type ContactErrors, type ContactField, type Language } from './contact'
 
 const faqs = [
@@ -7,6 +8,7 @@ const faqs = [
   ['Vocês cuidam do conteúdo e das imagens?', 'Sim. Podemos apoiar na estratégia de conteúdo, redação, curadoria de imagens e produção de elementos visuais quando necessário.'],
   ['O site será responsivo?', 'Todos os projetos são desenvolvidos para celular, tablet e desktop, com testes em diferentes resoluções.'],
   ['Vocês oferecem suporte após o lançamento?', 'Sim. Disponibilizamos planos de suporte, acompanhamento de performance e melhorias contínuas após a publicação.'],
+  ['Como funcionam os portais colaborativos?', 'Desenvolvemos sistemas sob medida para integrar equipes e clientes, centralizar serviços e automatizar rotinas como agendamentos, confirmações e acompanhamento de atividades.'],
 ]
 
 const translations = {
@@ -14,15 +16,15 @@ const translations = {
     skip: 'Pular para o conteúdo',
     nav: ['Serviços', 'Projetos', 'Processo', 'Dúvidas'],
     start: 'Iniciar projeto',
-    agency: 'Agência de criação de sites',
+    agency: 'Estúdio de sites e sistemas digitais',
     heroTitleStart: 'Sites que dão vida à sua',
     heroTitleEnd: 'marca.',
-    lead: 'Estratégia, design e código sob medida para marcas que querem ser lembradas, não apenas notadas.',
+    lead: 'Estratégia, design e código sob medida para fortalecer marcas e simplificar operações, de sites a portais colaborativos.',
     startProject: 'Iniciar um projeto',
     viewProjects: 'Ver projetos',
     available: 'DISPONÍVEL',
     stats: [['Estratégia', 'planejamento claro'], ['Design', 'identidade memorável'], ['Desenvolvimento', 'performance e suporte']],
-    marquee: ['Websites estratégicos', 'Experiências responsivas', 'Identidade digital', 'Conversão e performance'],
+    marquee: ['Websites estratégicos', 'Experiências responsivas', 'Identidade digital', 'Conversão e performance', 'Portais colaborativos'],
     yourImage: 'Sua imagem aqui',
     sections: ['O que fazemos', 'Demonstrações', 'Por que a AZAI', 'Como funciona', 'Dúvidas', 'Contato'],
     servicesTitle: ['Design com propósito.', 'Resultado com direção.'],
@@ -31,6 +33,7 @@ const translations = {
       ['Sites institucionais', 'Presença digital clara, rápida e pensada para fortalecer sua autoridade.', 'Estratégia & conteúdo'],
       ['E-commerce', 'Lojas que transformam interesse em compra com jornadas simples e eficientes.', 'UX & conversão'],
       ['Landing pages', 'Páginas objetivas para campanhas, lançamentos e captação de leads.', 'Performance & mídia'],
+      ['Portais colaborativos', 'Sistemas personalizados que conectam clientes e equipes, automatizam agendamentos e organizam serviços, processos e informações em um só lugar.', 'Automação & gestão de processos'],
     ],
     whyTitle: ['Seu projeto ganha', 'direção desde o início.'],
     processTitle: ['Do primeiro insight', 'ao lançamento.'],
@@ -46,7 +49,7 @@ const translations = {
     formSending: 'Enviando...',
     formPlaceholderName: 'Como podemos chamar você?',
     formPlaceholderAbout: 'Fale um pouco sobre seus objetivos...',
-    projectOptions: ['Selecione uma opção', 'Site institucional', 'E-commerce', 'Landing page', 'Outro projeto'],
+    projectOptions: ['Selecione uma opção', 'Site institucional', 'E-commerce', 'Landing page', 'Portal colaborativo / sistema', 'Outro projeto'],
     formPrivacy: 'Usamos seus dados para responder à sua solicitação. O formulário é processado pelo serviço FormSubmit. Você também pode solicitar atendimento diretamente por e-mail.',
     whatsappConsent: 'Autorizo, de forma opcional, a AZAI a enviar informações e ofertas sobre criação de sites pelo WhatsApp informado. Posso cancelar a qualquer momento.',
     contactShort: 'Contato',
@@ -63,15 +66,15 @@ const translations = {
     skip: 'Skip to content',
     nav: ['Services', 'Projects', 'Process', 'FAQ'],
     start: 'Start a project',
-    agency: 'Website creation studio',
+    agency: 'Website and digital systems studio',
     heroTitleStart: 'Websites that bring your',
     heroTitleEnd: 'brand to life.',
-    lead: 'Strategy, design and custom code for brands that want to be remembered, not just noticed.',
+    lead: 'Strategy, design and custom code to strengthen brands and simplify operations, from websites to collaborative portals.',
     startProject: 'Start a project',
     viewProjects: 'View projects',
     available: 'AVAILABLE',
     stats: [['Strategy', 'clear planning'], ['Design', 'memorable identity'], ['Development', 'performance and support']],
-    marquee: ['Strategic websites', 'Responsive experiences', 'Digital identity', 'Conversion and performance'],
+    marquee: ['Strategic websites', 'Responsive experiences', 'Digital identity', 'Conversion and performance', 'Collaborative portals'],
     yourImage: 'Your image here',
     sections: ['What we do', 'Demos', 'Why AZAI', 'How it works', 'FAQ', 'Contact'],
     servicesTitle: ['Purposeful design.', 'Direction that delivers.'],
@@ -80,6 +83,7 @@ const translations = {
       ['Institutional websites', 'A clear, fast digital presence designed to strengthen your authority.', 'Strategy & content'],
       ['E-commerce', 'Stores that turn interest into purchases through simple, efficient journeys.', 'UX & conversion'],
       ['Landing pages', 'Focused pages for campaigns, launches and lead generation.', 'Performance & media'],
+      ['Collaborative portals', 'Custom systems that connect customers and teams, automate scheduling, and centralize services, workflows and information.', 'Automation & process management'],
     ],
     whyTitle: ['Your project gains', 'direction from the start.'],
     processTitle: ['From the first insight', 'to launch.'],
@@ -95,7 +99,7 @@ const translations = {
     formSending: 'Sending...',
     formPlaceholderName: 'What should we call you?',
     formPlaceholderAbout: 'Tell us a little about your goals...',
-    projectOptions: ['Select an option', 'Institutional website', 'E-commerce', 'Landing page', 'Other project'],
+    projectOptions: ['Select an option', 'Institutional website', 'E-commerce', 'Landing page', 'Collaborative portal / system', 'Other project'],
     formPrivacy: 'We use your details to respond to your request. This form is processed by FormSubmit. You can also reach us directly by email.',
     whatsappConsent: 'Optional: I agree to receive information and website creation offers from AZAI via the WhatsApp number provided. I can opt out at any time.',
     contactShort: 'Contact',
@@ -344,14 +348,14 @@ function App() {
     const updateRoute = () => {
       setRoute(window.location.hash)
       setLanguageOpen(false)
-      if (window.location.hash === '#arquitetura' || window.location.hash === '#ecommerce') window.scrollTo({ top: 0, behavior: 'instant' })
+      if (window.location.hash === '#arquitetura' || window.location.hash === '#ecommerce' || window.location.hash === '#portal') window.scrollTo({ top: 0, behavior: 'instant' })
     }
     window.addEventListener('hashchange', updateRoute)
     return () => window.removeEventListener('hashchange', updateRoute)
   }, [])
 
   useEffect(() => {
-    if (!route || route === '#arquitetura' || route === '#ecommerce') return
+    if (!route || route === '#arquitetura' || route === '#ecommerce' || route === '#portal') return
     const frame = requestAnimationFrame(() => document.getElementById(route.slice(1))?.scrollIntoView({ behavior: 'instant' }))
     return () => cancelAnimationFrame(frame)
   }, [route])
@@ -385,13 +389,13 @@ function App() {
 
   useEffect(() => {
     document.title = language === 'en'
-      ? route.startsWith('#arquitetura') ? 'Architecture website model | AZAI Digital Studio' : route.startsWith('#ecommerce') ? 'E-commerce model | AZAI Digital Studio' : 'AZAI Digital Studio | Custom websites, e-commerce and landing pages'
-      : route.startsWith('#arquitetura') ? 'Modelo de site para arquitetura | AZAI Digital Studio' : route.startsWith('#ecommerce') ? 'Modelo de e-commerce | AZAI Digital Studio' : 'AZAI Digital Studio | Criação de sites institucionais, e-commerce e landing pages'
+      ? route.startsWith('#arquitetura') ? 'Architecture website model | AZAI Digital Studio' : route.startsWith('#ecommerce') ? 'E-commerce model | AZAI Digital Studio' : route === '#portal' ? 'Collaborative portal demo | AZAI Digital Studio' : 'AZAI Digital Studio | Websites, e-commerce and collaborative portals'
+      : route.startsWith('#arquitetura') ? 'Modelo de site para arquitetura | AZAI Digital Studio' : route.startsWith('#ecommerce') ? 'Modelo de e-commerce | AZAI Digital Studio' : route === '#portal' ? 'Demonstração de portal colaborativo | AZAI Digital Studio' : 'AZAI Digital Studio | Criação de sites, e-commerce e portais colaborativos'
     let d = document.querySelector('meta[name="description"]')
     if (!d) { d = document.createElement('meta'); d.setAttribute('name', 'description'); document.head.appendChild(d) }
     d.setAttribute('content', language === 'en'
-      ? 'Website studio creating strategy-led, custom and responsive websites, e-commerce stores and landing pages.'
-      : 'Estúdio de criação de sites com estratégia, design e código sob medida: sites institucionais, e-commerce e landing pages rápidos, responsivos e pensados para converter.')
+      ? 'Digital studio creating custom websites, e-commerce, landing pages and collaborative portals for service automation.'
+      : 'Estúdio de criação de sites, e-commerce, landing pages e portais colaborativos sob medida para automatizar serviços e organizar operações.')
   }, [route, language])
 
   useEffect(() => {
@@ -468,6 +472,7 @@ function App() {
 
   if (route.startsWith('#arquitetura')) return <ArchitectureDemo language={language} />
   if (route.startsWith('#ecommerce')) return <CommerceDemo language={language} />
+  if (route === '#portal') return <PortalDemo language={language} />
 
   const copy = translations[language]
   const links = [['#servicos', copy.nav[0]], ['#projetos', copy.nav[1]], ['#processo', copy.nav[2]], ['#faq', copy.nav[3]]]
@@ -487,6 +492,7 @@ function App() {
   const projectsList = [
     { href: '#arquitetura', img: 'architecture-hero', alt: language === 'pt' ? 'Conceito de arquitetura contemporânea' : 'Contemporary architecture concept', title: 'ARK / Studio', type: language === 'pt' ? 'Institucional · Arquitetura' : 'Website · Architecture' },
     { href: '#ecommerce', img: 'beauty-hero', alt: language === 'pt' ? 'Coleção de cosméticos conceitual' : 'Concept cosmetics collection', title: 'AURA Beauty', type: language === 'pt' ? 'E-commerce · Beleza' : 'E-commerce · Beauty' },
+    { href: '#portal', img: 'portal-preview', alt: language === 'pt' ? 'Painel Studio Flow com indicadores e agenda da equipe' : 'Studio Flow dashboard with metrics and team calendar', title: 'Studio Flow', type: language === 'pt' ? 'Portal colaborativo · Automação de serviços' : 'Collaborative portal · Service automation' },
   ]
 
   return (
@@ -628,7 +634,7 @@ function App() {
                   {projectsList.map((p, i) => (
                     <Reveal key={p.href} delay={i * 0.12} className="h-card">
                       <a href={p.href} style={{ display: 'block' }} aria-label={`${language === 'pt' ? 'Ver modelo' : 'View demo'}: ${p.title}`}>
-                        <div className="h-frame"><div className="h-bar"><i /><i /><i /><span>{language === 'pt' ? 'exemplo de site' : 'website example'}</span></div><div className="h-img"><DemoImage name={p.img} alt={p.alt} /><span className="h-demo-label">{copy.demoLabel}</span></div></div>
+                        <div className="h-frame"><div className="h-bar"><i /><i /><i /><span>{language === 'pt' ? 'exemplo de site' : 'website example'}</span></div><div className="h-img">{p.href === '#portal' ? <img src={`${import.meta.env.BASE_URL}portfolio/portal-preview.png`} alt={p.alt} loading="lazy" decoding="async" /> : <DemoImage name={p.img} alt={p.alt} />}<span className="h-demo-label">{copy.demoLabel}</span></div></div>
                         <div className="h-cap"><div><h3>{p.title}</h3><p>{p.type}</p></div><Arrow /></div>
                       </a>
                     </Reveal>
@@ -671,6 +677,7 @@ function App() {
                     ['Do you handle content and images?', 'Yes. We can help with content strategy, copywriting, image selection and visual elements.'],
                     ['Will the website be responsive?', 'Every project is designed for mobile, tablet and desktop and tested across multiple resolutions.'],
                     ['Do you offer support after launch?', 'Yes. We offer support plans, performance monitoring and continuous improvements after publication.'],
+                    ['How do collaborative portals work?', 'We build custom systems connecting teams and customers, centralizing services and automating scheduling, confirmations and activity tracking.'],
                   ]).map(([q, a], i) => (
                     <Reveal key={q} delay={i * 0.06}>
                       <div className={openFaq === i ? 'h-faq open' : 'h-faq'}>
