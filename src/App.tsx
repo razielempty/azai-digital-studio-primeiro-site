@@ -1,11 +1,6 @@
-import { type CSSProperties, type FormEvent, type ReactNode, useEffect, useState } from 'react'
-import { LazyMotion, MotionConfig, domAnimation, m } from 'framer-motion'
-
-const services = [
-  { n: '01', title: 'Sites institucionais', text: 'Presença digital clara, rápida e pensada para fortalecer sua autoridade.', tag: 'Estratégia & conteúdo' },
-  { n: '02', title: 'E-commerce', text: 'Lojas que transformam interesse em compra com jornadas simples e eficientes.', tag: 'UX & conversão' },
-  { n: '03', title: 'Landing pages', text: 'Páginas objetivas para campanhas, lançamentos e captação de leads.', tag: 'Performance & mídia' },
-]
+import { type CSSProperties, type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from 'framer-motion'
+import { confirmedSubmission, projectIds, validateContact, type ContactErrors, type ContactField, type Language } from './contact'
 
 const faqs = [
   ['Quanto tempo leva para criar um site?', 'Projetos institucionais levam em média de 4 a 6 semanas. E-commerces e projetos mais complexos podem levar de 8 a 12 semanas, dependendo do escopo.'],
@@ -13,8 +8,6 @@ const faqs = [
   ['O site será responsivo?', 'Todos os projetos são desenvolvidos para celular, tablet e desktop, com testes em diferentes resoluções.'],
   ['Vocês oferecem suporte após o lançamento?', 'Sim. Disponibilizamos planos de suporte, acompanhamento de performance e melhorias contínuas após a publicação.'],
 ]
-
-type Language = 'pt' | 'en'
 
 const translations = {
   pt: {
@@ -54,6 +47,10 @@ const translations = {
     formPlaceholderName: 'Como podemos chamar você?',
     formPlaceholderAbout: 'Fale um pouco sobre seus objetivos...',
     projectOptions: ['Selecione uma opção', 'Site institucional', 'E-commerce', 'Landing page', 'Outro projeto'],
+    formPrivacy: 'Usamos seus dados para responder à sua solicitação. O formulário é processado pelo serviço FormSubmit. Você também pode solicitar atendimento diretamente por e-mail.',
+    whatsappConsent: 'Autorizo, de forma opcional, a AZAI a enviar informações e ofertas sobre criação de sites pelo WhatsApp informado. Posso cancelar a qualquer momento.',
+    contactShort: 'Contato',
+    demoLabel: 'Projeto conceitual · demonstração',
     maintenanceTitle: 'Continuidade após a entrega',
     maintenanceOneTime: 'Entrega pontual',
     maintenanceOneTimeDescription: 'Site concluído e entregue, sem contrato recorrente.',
@@ -99,6 +96,10 @@ const translations = {
     formPlaceholderName: 'What should we call you?',
     formPlaceholderAbout: 'Tell us a little about your goals...',
     projectOptions: ['Select an option', 'Institutional website', 'E-commerce', 'Landing page', 'Other project'],
+    formPrivacy: 'We use your details to respond to your request. This form is processed by FormSubmit. You can also reach us directly by email.',
+    whatsappConsent: 'Optional: I agree to receive information and website creation offers from AZAI via the WhatsApp number provided. I can opt out at any time.',
+    contactShort: 'Contact',
+    demoLabel: 'Concept project · demonstration',
     maintenanceTitle: 'Post-launch continuity',
     maintenanceOneTime: 'One-time delivery',
     maintenanceOneTimeDescription: 'Website completed and delivered, with no recurring contract.',
@@ -119,11 +120,12 @@ function Mark({ id, className }: { id: string; className?: string }) {
 }
 
 function LanguageFlag({ country }: { country: 'br' | 'us' }) {
+  const flagId = useId()
   if (country === 'br') {
     return (
       <svg viewBox="0 0 44 30" aria-hidden="true">
-        <defs><clipPath id="br-flag"><rect width="44" height="30" rx="5" /></clipPath></defs>
-        <g clipPath="url(#br-flag)">
+        <defs><clipPath id={flagId}><rect width="44" height="30" rx="5" /></clipPath></defs>
+        <g clipPath={`url(#${flagId})`}>
           <rect width="44" height="30" fill="#249447" />
           <path d="M22 3.5 40 15 22 26.5 4 15Z" fill="#f8d84a" />
           <circle cx="22" cy="15" r="6.6" fill="#3156a5" />
@@ -135,8 +137,8 @@ function LanguageFlag({ country }: { country: 'br' | 'us' }) {
 
   return (
     <svg viewBox="0 0 44 30" aria-hidden="true">
-      <defs><clipPath id="us-flag"><rect width="44" height="30" rx="5" /></clipPath></defs>
-      <g clipPath="url(#us-flag)">
+      <defs><clipPath id={flagId}><rect width="44" height="30" rx="5" /></clipPath></defs>
+      <g clipPath={`url(#${flagId})`}>
         <rect width="44" height="30" fill="#fff" />
         {[0, 4.5, 9, 13.5, 18, 22.5, 27].map((y) => <rect key={y} y={y} width="44" height="3" fill="#c93d48" />)}
         <rect width="20" height="16" fill="#31558d" />
@@ -149,14 +151,15 @@ function LanguageFlag({ country }: { country: 'br' | 'us' }) {
 const ease = [0.16, 1, 0.3, 1] as const
 
 function Arrow() {
-  return <span aria-hidden="true" className="h-arr">↗</span>
+  return <svg aria-hidden="true" className="h-arr" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M4.5 4H12v7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
 }
 
 function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
+  const reducedMotion = useReducedMotion()
   return (
     <m.div
       className={className}
-      initial={{ opacity: 0, y: 14 }}
+      initial={reducedMotion ? false : { opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -10% 0px' }}
       transition={{ duration: 0.9, ease, delay }}
@@ -166,158 +169,133 @@ function Reveal({ children, delay = 0, className }: { children: ReactNode; delay
   )
 }
 
-function ImagePlaceholder({ label, dark = false, language = 'pt' }: { label: string; dark?: boolean; language?: Language }) {
-  return (
-    <div className={dark ? 'demo-placeholder demo-placeholder-dark' : 'demo-placeholder'} role="img" aria-label={label}>
-      <span>+</span>
-      <strong>{language === 'pt' ? 'Sua imagem aqui' : 'Your image here'}</strong>
-      <small>{label}</small>
-    </div>
-  )
+const asset = (name: string) => `${import.meta.env.BASE_URL}portfolio/${name}.webp`
+
+function DemoImage({ name, alt, eager = false, className }: { name: string; alt: string; eager?: boolean; className?: string }) {
+  return <img src={asset(name)} alt={alt} className={className} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchPriority={eager ? 'high' : 'auto'} />
 }
 
 function CommerceDemo({ language }: { language: Language }) {
-  const [bagCount, setBagCount] = useState(0)
+  const [cart, setCart] = useState<Record<string, number>>({})
   const [menuOpen, setMenuOpen] = useState(false)
+  const [cartOpen, setCartOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const en = language === 'en'
   const products = [
-    { name: 'Paleta Essencial', category: 'Olhos', price: 'R$ 189', image: '/ecommerce/banner-produtos.jpg' },
-    { name: 'Iluminador Lumière', category: 'Rosto', price: 'R$ 129', image: '/ecommerce/produtos-flat.jpg' },
-    { name: 'Batom Atelier', category: 'Lábios', price: 'R$ 89', image: '/ecommerce/flatlay.jpg' },
+    { id: 'palette', name: en ? 'Essential Palette' : 'Paleta Essencial', category: en ? 'Eyes' : 'Olhos', price: 189, image: 'beauty-palette' },
+    { id: 'highlight', name: en ? 'Lumière Highlighter' : 'Iluminador Lumière', category: en ? 'Face' : 'Rosto', price: 129, image: 'beauty-highlight' },
+    { id: 'lipstick', name: en ? 'Atelier Lipstick' : 'Batom Atelier', category: en ? 'Lips' : 'Lábios', price: 89, image: 'beauty-lipstick' },
   ]
-
+  const bagCount = Object.values(cart).reduce((total, quantity) => total + quantity, 0)
+  const total = products.reduce((sum, product) => sum + product.price * (cart[product.id] || 0), 0)
+  const money = (amount: number) => new Intl.NumberFormat(en ? 'en-US' : 'pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(amount)
+  const changeCart = (id: string, delta: number) => setCart(previous => ({ ...previous, [id]: Math.max(0, (previous[id] || 0) + delta) }))
+  const visibleProducts = products.filter(product => `${product.name} ${product.category}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
+  useEffect(() => {
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') { setCartOpen(false); setMenuOpen(false) } }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [])
   return (
-    <main className="commerce-demo">
-      <a className="commerce-back" href="#" onClick={() => { window.location.hash = '' }}>← Voltar ao site AZAI</a>
-      <div className="commerce-announcement">Frete exclusivo em compras a partir de R$ 299 <span>Ver detalhes</span></div>
+    <main className="commerce-demo" lang={en ? 'en' : 'pt-BR'}>
+      <a className="commerce-back" href="#projetos">{en ? '← Back to AZAI' : '← Voltar à AZAI'}</a>
+      <div className="commerce-announcement">{en ? 'Concept store · no actual purchases' : 'Loja demonstrativa · sem compras reais'}</div>
       <header className="commerce-header">
-        <button className="commerce-menu" aria-label="Abrir menu" onClick={() => setMenuOpen(!menuOpen)}><i /><i /></button>
-        <a className="commerce-brand" href="#ecommerce" aria-label="Projeto de e-commerce">AURA<span>BEAUTY</span></a>
-        <nav className={menuOpen ? 'commerce-nav open' : 'commerce-nav'} aria-label="Categorias">
-          <a href="#ecommerce-produtos">Novidades</a>
-          <a href="#ecommerce-produtos">Maquiagem</a>
-          <a href="#ecommerce-campanha">Destaques</a>
-          <a href="#ecommerce-projeto">Sobre o projeto</a>
+        <button type="button" className="commerce-menu" aria-label={en ? 'Open menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="commerce-navigation" onClick={() => setMenuOpen(!menuOpen)}><i /><i /></button>
+        <a className="commerce-brand" href="#ecommerce" aria-label="AURA Beauty">AURA<span>BEAUTY</span></a>
+        <nav id="commerce-navigation" className={menuOpen ? 'commerce-nav open' : 'commerce-nav'} aria-label={en ? 'Categories' : 'Categorias'}>
+          <a href="#ecommerce-produtos" onClick={() => setMenuOpen(false)}>{en ? 'Collection' : 'Coleção'}</a>
+          <a href="#ecommerce-campanha" onClick={() => setMenuOpen(false)}>{en ? 'Highlights' : 'Destaques'}</a>
+          <a href="#ecommerce-projeto" onClick={() => setMenuOpen(false)}>{en ? 'About' : 'Sobre'}</a>
         </nav>
-        <div className="commerce-actions"><button aria-label="Pesquisar">⌕</button><button aria-label="Conta">○</button><button aria-label="Sacola" className="commerce-bag">Bag <b>{bagCount}</b></button></div>
+        <div className="commerce-actions"><button type="button" aria-expanded={cartOpen} aria-controls="demo-cart" className="commerce-bag" aria-label={en ? `Bag, ${bagCount} items` : `Sacola, ${bagCount} itens`} onClick={() => setCartOpen(!cartOpen)}>{en ? 'Bag' : 'Sacola'} <b aria-live="polite">{bagCount}</b></button></div>
+        {cartOpen && <section className="commerce-cart" id="demo-cart" aria-label={en ? 'Shopping bag' : 'Sacola'}>
+          <div className="cart-title"><h2>{en ? 'Your bag' : 'Sua sacola'}</h2><button type="button" onClick={() => setCartOpen(false)} aria-label={en ? 'Close bag' : 'Fechar sacola'}>×</button></div>
+          {bagCount === 0 ? <p>{en ? 'Your bag is empty.' : 'Sua sacola está vazia.'}</p> : products.filter(product => cart[product.id] > 0).map(product => <div className="cart-row" key={product.id}><div><strong>{product.name}</strong><small>{money(product.price * cart[product.id])}</small></div><div className="cart-quantity"><button type="button" aria-label={en ? `Remove one ${product.name}` : `Remover um ${product.name}`} onClick={() => changeCart(product.id, -1)}>−</button><span>{cart[product.id]}</span><button type="button" aria-label={en ? `Add one ${product.name}` : `Adicionar um ${product.name}`} onClick={() => changeCart(product.id, 1)}>+</button></div></div>)}
+          <p className="cart-total"><strong>Total</strong><strong>{money(total)}</strong></p><small>{en ? 'Portfolio demonstration. Checkout is not available.' : 'Demonstração de portfólio. Não há pagamento ou finalização real.'}</small>
+        </section>}
       </header>
-
       <section className="commerce-hero" id="ecommerce">
         <div className="commerce-hero-copy">
-          <p>Nova coleção · edição limitada</p>
-          <h1>Cor que<br /><em>expressa você.</em></h1>
-          <span>Texturas sofisticadas, pigmentação intensa e acabamento impecável para transformar o cotidiano.</span>
-          <a href="#ecommerce-produtos">Conhecer a coleção <b>→</b></a>
+          <p>{en ? 'New collection · limited edition' : 'Nova coleção · edição limitada'}</p>
+          <h1>{en ? 'Color that' : 'Cor que'}<br /><em>{en ? 'expresses you.' : 'expressa você.'}</em></h1>
+          <span>{en ? 'Refined textures, intense pigments and a flawless finish for everyday rituals.' : 'Texturas sofisticadas, pigmentação intensa e acabamento impecável para transformar o cotidiano.'}</span>
+          <a href="#ecommerce-produtos">{en ? 'Explore the collection' : 'Conhecer a coleção'} <b>→</b></a>
         </div>
-        <div className="commerce-hero-image">
-          <ImagePlaceholder label="Imagem principal da coleção" />
-          <div className="commerce-product-tag"><span>01</span><p>Essenciais</p></div>
-        </div>
+        <div className="commerce-hero-image"><DemoImage name="beauty-hero" alt={en ? 'Editorial cosmetics collection' : 'Coleção editorial de maquiagem'} eager /><div className="commerce-product-tag"><span>01</span><p>{en ? 'Essentials' : 'Essenciais'}</p></div></div>
       </section>
-
       <section className="commerce-campaign" id="ecommerce-campanha">
-        <div className="commerce-campaign-copy">
-          <p>Descoberta · Textura · Acabamento</p>
-          <h2>A beleza começa no detalhe.</h2>
-        </div>
-        <div className="commerce-campaign-image"><ImagePlaceholder label="Imagem da campanha" /></div>
+        <div className="commerce-campaign-copy"><p>{en ? 'Discovery · Texture · Finish' : 'Descoberta · Textura · Acabamento'}</p><h2>{en ? 'Beauty begins in the details.' : 'A beleza começa no detalhe.'}</h2></div>
+        <div className="commerce-campaign-image"><DemoImage name="beauty-detail" alt={en ? 'Eyeshadow, highlighter and lipstick' : 'Paleta, iluminador e batom'} /></div>
       </section>
-
       <section className="commerce-products" id="ecommerce-produtos">
-        <div className="commerce-section-title">
-          <div><p>Seleção do momento</p><h2>Essenciais para criar.</h2></div>
-          <div className="commerce-arrows"><button aria-label="Anterior">←</button><button aria-label="Próximo">→</button></div>
-        </div>
+        <div className="commerce-section-title"><div><p>{en ? 'Curated selection' : 'Seleção do momento'}</p><h2>{en ? 'Essentials for creating.' : 'Essenciais para criar.'}</h2></div><label className="commerce-search">{en ? 'Search products' : 'Buscar produtos'}<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={en ? 'Search...' : 'Pesquisar...'} /></label></div>
         <div className="commerce-product-grid">
-          {products.map((product, index) => (
-            <article className="commerce-product" key={product.name}>
-              <div className="commerce-product-image">
-                <ImagePlaceholder label={`Foto de ${product.name}`} />
-                {index === 0 && <small>Novidade</small>}
-              </div>
-              <div className="commerce-product-info">
-                <div><p>{product.category}</p><h3>{product.name}</h3></div>
-                <strong>{product.price}</strong>
-              </div>
-              <button onClick={() => setBagCount((count) => count + 1)}>Adicionar à sacola <span>+</span></button>
-            </article>
-          ))}
+          {visibleProducts.map(product => <article className="commerce-product" key={product.id}><div className="commerce-product-image"><DemoImage name={product.image} alt={product.name} />{product.id === 'palette' && <small>{en ? 'New' : 'Novidade'}</small>}</div><div className="commerce-product-info"><div><p>{product.category}</p><h3>{product.name}</h3></div><strong>{money(product.price)}</strong></div><button type="button" onClick={() => changeCart(product.id, 1)}>{en ? 'Add to bag' : 'Adicionar à sacola'} <span>+</span></button></article>)}
         </div>
+        {visibleProducts.length === 0 && <p role="status">{en ? 'No products found.' : 'Nenhum produto encontrado.'}</p>}
       </section>
-
-      <section className="commerce-editorial">
-        <ImagePlaceholder label="Imagem editorial" dark />
-        <div><p>Editorial</p><h2>Uma rotina leve, uma expressão própria.</h2><a href="#ecommerce-produtos">Explorar maquiagem <span>→</span></a></div>
-      </section>
-
-      <section className="commerce-project" id="ecommerce-projeto">
-        <p>Modelo demonstrativo</p>
-        <h2>Este é um conceito de loja criado pela AZAI para apresentar uma experiência de e-commerce.</h2>
-        <a href="#" onClick={() => { window.location.hash = '' }}>Voltar para a AZAI <span>↗</span></a>
-      </section>
+      <section className="commerce-editorial"><DemoImage name="beauty-hero" alt={en ? 'Beauty editorial' : 'Editorial de beleza'} /><div><p>Editorial</p><h2>{en ? 'An easy routine, an expression of your own.' : 'Uma rotina leve, uma expressão própria.'}</h2><a href="#ecommerce-produtos">{en ? 'Explore makeup' : 'Explorar maquiagem'} <span>→</span></a></div></section>
+      <section className="commerce-project" id="ecommerce-projeto"><p>{en ? 'Concept demonstration' : 'Modelo demonstrativo'}</p><h2>{en ? 'A concept store created by AZAI to showcase an e-commerce experience.' : 'Este é um conceito de loja criado pela AZAI para apresentar uma experiência de e-commerce.'}</h2><a href="#projetos">{en ? 'Return to AZAI' : 'Voltar para a AZAI'} <span>↗</span></a></section>
     </main>
   )
 }
 
 function ArchitectureDemo({ language }: { language: Language }) {
+  const en = language === 'en'
   return (
-    <main className="architecture-demo">
+    <main className="architecture-demo" lang={en ? "en" : "pt-BR"}>
       <header className="architecture-header">
-        <a className="architecture-logo" href="#arquitetura" aria-label="Projeto de arquitetura">PROJETO<span>°</span></a>
-        <nav aria-label="Navegação do modelo">
-          <a href="#arquitetura-projetos">Projetos</a>
-          <a href="#arquitetura-estudio">Estúdio</a>
+        <a className="architecture-logo" href="#arquitetura" aria-label={en ? "Architecture concept" : "Projeto de arquitetura"}>PROJETO<span>°</span></a>
+        <nav aria-label={en ? "Demo navigation" : "Navegação do modelo"}>
+          <a href="#arquitetura-projetos">{en ? 'Projects' : 'Projetos'}</a>
+          <a href="#arquitetura-estudio">{en ? 'Studio' : 'Estúdio'}</a>
           <a href="#arquitetura-jornal">Journal</a>
-          <a href="#arquitetura-contato">Contato</a>
+          <a href="#arquitetura-contato">{en ? 'Contact' : 'Contato'}</a>
         </nav>
-        <a className="architecture-back" href="#" onClick={() => { window.location.hash = '' }}>← Voltar à AZAI</a>
+        <a className="architecture-back" href="#projetos">{language === 'en' ? '← Back to AZAI' : '← Voltar à AZAI'}</a>
       </header>
 
       <section className="architecture-hero" id="arquitetura">
         <div className="architecture-hero-media">
-          <ImagePlaceholder label="Imagem principal do projeto" />
+          <DemoImage name="architecture-hero" alt={en ? "Conceptual travertine and timber home with reflecting pool" : "Casa conceitual de travertino e madeira com espelho d’água"} eager />
         </div>
         <div className="architecture-hero-copy">
-          <p className="architecture-kicker">Arquitetura · Interiores · Curitiba</p>
-          <h1>Espaços que<br /><em>fazem sentido.</em></h1>
-          <a className="architecture-link" href="#arquitetura-projetos">Ver projetos <span>↘</span></a>
+          <p className="architecture-kicker">{en ? 'Architecture · Interiors · Concept' : 'Arquitetura · Interiores · Conceito'}</p>
+          <h1>{en ? 'Spaces that' : 'Espaços que'}<br /><em>{en ? 'make sense.' : 'fazem sentido.'}</em></h1>
+          <a className="architecture-link" href="#arquitetura-projetos">{en ? 'View projects' : 'Ver projetos'} <span>↘</span></a>
         </div>
-        <div className="architecture-index"><span>Projeto</span><b>01</b><i /></div>
+        <div className="architecture-index"><span>{en ? 'Project' : 'Projeto'}</span><b>01</b><i /></div>
       </section>
 
       <section className="architecture-intro" id="arquitetura-estudio">
         <div className="architecture-intro-label"><span>01</span><p>Manifesto</p></div>
         <div className="architecture-intro-main">
-          <h2>Arquitetura não é apenas o que se vê. É a forma como o lugar se torna parte da vida.</h2>
+          <h2>{en ? 'Architecture is more than what we see. It is how a place becomes part of life.' : 'Arquitetura não é apenas o que se vê. É a forma como o lugar se torna parte da vida.'}</h2>
           <div className="architecture-intro-detail">
-            <p>Combinamos precisão técnica e sensibilidade espacial para criar ambientes claros, duradouros e profundamente conectados às pessoas que os habitam.</p>
-            <a href="#arquitetura-contato">Conhecer o estúdio <span>→</span></a>
+            <p>{en ? 'We combine technical precision and spatial sensitivity to create clear, enduring spaces connected to the people who inhabit them.' : 'Combinamos precisão técnica e sensibilidade espacial para criar ambientes claros, duradouros e profundamente conectados às pessoas que os habitam.'}</p>
+            <a href="#arquitetura-contato">{en ? 'Meet the studio' : 'Conhecer o estúdio'} <span>→</span></a>
           </div>
         </div>
       </section>
 
       <section className="architecture-projects" id="arquitetura-projetos">
         <div className="architecture-section-title">
-          <div className="architecture-intro-label"><span>02</span><p>Projetos</p></div>
-          <h2>Casas e lugares<br /><em>com presença.</em></h2>
+          <div className="architecture-intro-label"><span>02</span><p>{en ? 'Projects' : 'Projetos'}</p></div>
+          <h2>{en ? 'Homes and places' : 'Casas e lugares'}<br /><em>{en ? 'with presence.' : 'com presença.'}</em></h2>
         </div>
         <div className="architecture-gallery">
           <article className="architecture-project architecture-project-large">
-            <a href="#arquitetura">
-              <div className="architecture-project-image"><ImagePlaceholder label="Foto do projeto 01" /></div>
-              <div className="architecture-project-meta"><span>01</span><div><h3>Casa das Águas</h3><p>Residência · 2025</p></div><b>↗</b></div>
-            </a>
+            <div className="architecture-project-card">
+              <div className="architecture-project-image"><DemoImage name="architecture-hero" alt={en ? "Facade of a contemporary home" : "Fachada de uma casa contemporânea"} /></div>
+              <div className="architecture-project-meta"><span>01</span><div><h3>{en ? 'Water House' : 'Casa das Águas'}</h3><p>{en ? 'Residence · Concept' : 'Residência · Conceito'}</p></div></div>
+            </div>
           </article>
           <article className="architecture-project architecture-project-offset">
-            <a href="#arquitetura">
-              <div className="architecture-project-image"><ImagePlaceholder label="Foto do projeto 02" /></div>
-              <div className="architecture-project-meta"><span>02</span><div><h3>Curva Urbana</h3><p>Residencial · 2024</p></div><b>↗</b></div>
-            </a>
-          </article>
-          <article className="architecture-project architecture-project-wide">
-            <a href="#arquitetura">
-              <div className="architecture-project-image"><ImagePlaceholder label="Foto do projeto 03" /></div>
-              <div className="architecture-project-meta"><span>03</span><div><h3>Casa Horizonte</h3><p>Residencial · 2024</p></div><b>↗</b></div>
-            </a>
+            <div className="architecture-project-card">
+              <div className="architecture-project-image"><DemoImage name="architecture-detail" alt={en ? "Interior courtyard of a conceptual residence" : "Pátio interno de uma residência conceitual"} /></div>
+              <div className="architecture-project-meta"><span>02</span><div><h3>{en ? 'Urban Curve' : 'Curva Urbana'}</h3><p>{en ? 'Residential · Concept' : 'Residencial · Conceito'}</p></div></div>
+            </div>
           </article>
         </div>
       </section>
@@ -325,22 +303,22 @@ function ArchitectureDemo({ language }: { language: Language }) {
       <section className="architecture-journal" id="arquitetura-jornal">
         <div className="architecture-intro-label"><span>03</span><p>Journal</p></div>
         <div>
-          <h2>Notas sobre<br />lugar e permanência.</h2>
-          <article><span>Materialidades</span><p>A força silenciosa dos materiais naturais.</p><b>5 min</b></article>
-          <article><span>Projetos</span><p>Quando a arquitetura começa pela rotina.</p><b>7 min</b></article>
+          <h2>{en ? 'Notes on' : 'Notas sobre'}<br />{en ? 'place and permanence.' : 'lugar e permanência.'}</h2>
+          <article><span>{en ? 'Materials' : 'Materialidades'}</span><p>{en ? 'The quiet power of natural materials.' : 'A força silenciosa dos materiais naturais.'}</p><b>5 min</b></article>
+          <article><span>{en ? 'Projects' : 'Projetos'}</span><p>{en ? 'When architecture begins with everyday life.' : 'Quando a arquitetura começa pela rotina.'}</p><b>7 min</b></article>
         </div>
       </section>
 
       <section className="architecture-contact" id="arquitetura-contato">
-        <p>Iniciar uma conversa</p>
-        <h2>Vamos criar um lugar que tenha a sua medida.</h2>
-        <a href="mailto:azaidigitalstudio@gmail.com">Falar com o estúdio <span>↗</span></a>
+        <p>{en ? 'Start a conversation' : 'Iniciar uma conversa'}</p>
+        <h2>{en ? 'Let’s create a place shaped around you.' : 'Vamos criar um lugar que tenha a sua medida.'}</h2>
+        <a href="mailto:azaidigitalstudio@gmail.com">{en ? 'Talk to AZAI' : 'Falar com a AZAI'} <span>↗</span></a>
       </section>
 
       <footer className="architecture-footer">
         <a className="architecture-logo" href="#arquitetura">PROJETO<span>°</span></a>
-        <p>Modelo demonstrativo<br />Arquitetura & interiores</p>
-        <a href="#" onClick={() => { window.location.hash = '' }}>Voltar à AZAI ↗</a>
+        <p>{en ? 'Concept demonstration' : 'Modelo demonstrativo'}<br />{en ? 'Architecture & interiors' : 'Arquitetura & interiores'}</p>
+        <a href="#projetos">{en ? 'Back to AZAI ↗' : 'Voltar à AZAI ↗'}</a>
       </footer>
     </main>
   )
@@ -348,28 +326,35 @@ function ArchitectureDemo({ language }: { language: Language }) {
 
 function App() {
   const [language, setLanguage] = useState<Language>(() => {
-    const saved = localStorage.getItem('azai-language')
-    return saved === 'en' ? 'en' : 'pt'
+    try { return localStorage.getItem('azai-language') === 'en' ? 'en' : 'pt' } catch { return 'pt' }
   })
   const [openFaq, setOpenFaq] = useState<number>(0)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState(false)
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [errors, setErrors] = useState<ContactErrors>({})
+  const busyRef = useRef(false)
+  const formRef = useRef<HTMLFormElement>(null)
+  const successDialog = useRef<HTMLDialogElement>(null)
   const [route, setRoute] = useState(window.location.hash)
-  const [markPointer, setMarkPointer] = useState({ x: 50, y: 50 })
   const [scrolled, setScrolled] = useState(false)
   const [languageOpen, setLanguageOpen] = useState(false)
 
   useEffect(() => {
     const updateRoute = () => {
       setRoute(window.location.hash)
-      if (window.location.hash === '#arquitetura' || window.location.hash === '#ecommerce') window.scrollTo(0, 0)
+      setLanguageOpen(false)
+      if (window.location.hash === '#arquitetura' || window.location.hash === '#ecommerce') window.scrollTo({ top: 0, behavior: 'instant' })
     }
     window.addEventListener('hashchange', updateRoute)
     return () => window.removeEventListener('hashchange', updateRoute)
   }, [])
+
+  useEffect(() => {
+    if (!route || route === '#arquitetura' || route === '#ecommerce') return
+    const frame = requestAnimationFrame(() => document.getElementById(route.slice(1))?.scrollIntoView({ behavior: 'instant' }))
+    return () => cancelAnimationFrame(frame)
+  }, [route])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -381,8 +366,6 @@ function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setMenuOpen(false)
-        setSubmitted(false)
         setLanguageOpen(false)
       }
     }
@@ -412,82 +395,80 @@ function App() {
   }, [route, language])
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
-  }, [menuOpen])
+    const dialog = successDialog.current
+    if (submitted && dialog && !dialog.open) dialog.showModal()
+  }, [submitted])
 
   useEffect(() => {
-    localStorage.setItem('azai-language', language)
-    document.documentElement.lang = language
+    try { localStorage.setItem('azai-language', language) } catch { /* private browsing may block storage */ }
+    document.documentElement.lang = language === 'pt' ? 'pt-BR' : 'en'
+    setErrors({})
   }, [language])
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const nextErrors: Record<string, string> = {}
-    const name = String(data.get('name') || '').trim()
-    const email = String(data.get('email') || '').trim()
-    const phone = String(data.get('phone') || '').trim()
-    const message = String(data.get('message') || '').trim()
-    const project = String(data.get('project') || '').trim()
-    if (name.length < 2) nextErrors.name = language === 'pt' ? 'Informe seu nome.' : 'Please enter your name.'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextErrors.email = language === 'pt' ? 'Informe um e-mail válido.' : 'Please enter a valid email.'
-    const phoneDigits = phone.replace(/\D/g, '')
-    if (phoneDigits.length < 10 || phoneDigits.length > 11) nextErrors.phone = language === 'pt' ? 'Informe um número válido com DDD.' : 'Please enter a valid phone number.'
-    if (!project) nextErrors.project = language === 'pt' ? 'Selecione o tipo de projeto.' : 'Please select a project type.'
-    if (message.length < 10) nextErrors.message = language === 'pt' ? 'Conte um pouco mais sobre seu projeto.' : 'Tell us a little more about your project.'
+    if (busyRef.current) return
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const values = Object.fromEntries(
+      (['name', 'email', 'phone', 'project', 'message'] as ContactField[]).map(key => [key, String(data.get(key) || '').trim()])
+    ) as Record<ContactField, string>
+    const nextErrors = validateContact(values, language)
     setErrors(nextErrors)
-    if (Object.keys(nextErrors).length === 0) {
-      const maintenance = String(data.get('maintenance') || copy.maintenanceOneTimeValue)
-      const form = event.currentTarget
-      setSending(true)
-      setSubmitted(false)
-      setSendError(false)
-
-      void fetch('https://formsubmit.co/ajax/azaidigitalstudio@gmail.com', {
+    setSendError(false)
+    if (Object.keys(nextErrors).length) {
+      form.querySelector<HTMLElement>(`[name="${Object.keys(nextErrors)[0]}"]`)?.focus()
+      return
+    }
+    // Spam trap: do not submit hidden-field values.
+    if (String(data.get('_honey') || '')) return
+    busyRef.current = true
+    setSending(true)
+    setSubmitted(false)
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 15000)
+    const project = copy.projectOptions[projectIds.indexOf(values.project as typeof projectIds[number]) + 1]
+    const maintenance = data.get('maintenance') === 'essential' ? copy.maintenanceEssentialValue : copy.maintenanceOneTimeValue
+    const optedIn = data.get('whatsappOptIn') === 'yes'
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/azaidigitalstudio@gmail.com', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
-          name,
-          email,
-          phone,
+          name: values.name,
+          email: values.email,
+          phone: values.phone,
           project,
           maintenance,
-          message,
-          'Recebido em': new Intl.DateTimeFormat('pt-BR', {
-            dateStyle: 'long',
-            timeStyle: 'short',
-          }).format(new Date()),
-          _subject: `Solicitação AZAI — ${project} — ${name}`,
-          _replyto: email,
+          message: values.message,
+          'Idioma': language === 'pt' ? 'pt-BR' : 'en',
+          'Consentimento de marketing no WhatsApp': optedIn ? 'SIM / YES' : 'NÃO / NO',
+          'Texto de consentimento exibido': optedIn ? copy.whatsappConsent : '',
+          'Recebido em (UTC)': new Date().toISOString(),
+          _subject: 'Nova solicitação AZAI',
+          _replyto: values.email,
           _template: 'table',
-          _captcha: 'false',
+          _honey: '',
         }),
       })
-        .then(async (response) => {
-          const result = await response.json().catch(() => null)
-          if (!response.ok || result?.success === false) throw new Error('Falha no serviço de envio')
-          setSending(false)
-          setSubmitted(true)
-          setSendError(false)
-          form.reset()
-          window.setTimeout(() => setSubmitted(false), 7000)
-        })
-        .catch(() => {
-          setSending(false)
-          setSubmitted(false)
-          setSendError(true)
-        })
+      const result: unknown = await response.json().catch(() => null)
+      if (!confirmedSubmission(response.ok, result)) throw new Error('Unconfirmed response')
+      setSubmitted(true)
+      form.reset()
+    } catch {
+      setSubmitted(false)
+      setSendError(true)
+    } finally {
+      window.clearTimeout(timeout)
+      busyRef.current = false
+      setSending(false)
     }
   }
 
   if (route.startsWith('#arquitetura')) return <ArchitectureDemo language={language} />
   if (route.startsWith('#ecommerce')) return <CommerceDemo language={language} />
 
-  const close = () => setMenuOpen(false)
   const copy = translations[language]
   const links = [['#servicos', copy.nav[0]], ['#projetos', copy.nav[1]], ['#processo', copy.nav[2]], ['#faq', copy.nav[3]]]
   const steps = language === 'pt'
@@ -504,8 +485,8 @@ function App() {
       ['04', 'Delivery', 'We develop, test across real screens and publish with ongoing support.'],
     ]
   const projectsList = [
-    { href: '#arquitetura', img: '/arquitetura/projeto-01.jpg', alt: 'Site institucional para estúdio de arquitetura', title: 'ARK / Studio', type: 'Institucional · Arquitetura' },
-    { href: '#ecommerce', img: '/ecommerce/produtos-flat.jpg', alt: 'Loja virtual de cosméticos', title: 'AURA Beauty', type: 'E-commerce · Beleza' },
+    { href: '#arquitetura', img: 'architecture-hero', alt: language === 'pt' ? 'Conceito de arquitetura contemporânea' : 'Contemporary architecture concept', title: 'ARK / Studio', type: language === 'pt' ? 'Institucional · Arquitetura' : 'Website · Architecture' },
+    { href: '#ecommerce', img: 'beauty-hero', alt: language === 'pt' ? 'Coleção de cosméticos conceitual' : 'Concept cosmetics collection', title: 'AURA Beauty', type: language === 'pt' ? 'E-commerce · Beleza' : 'E-commerce · Beauty' },
   ]
 
   return (
@@ -514,12 +495,12 @@ function App() {
         <div className="h">
           <a className="h-skip" href="#conteudo">{copy.skip}</a>
           <header className={scrolled ? 'h-header is-scrolled' : 'h-header'}>
-            <a className="h-logo" href="#inicio" aria-label="AZAI Digital Studio, início"><Mark id="gLogo" /><b>AZAI</b><span>Digital Studio</span></a>
+            <a className="h-logo" href="#inicio" aria-label={language === 'pt' ? 'AZAI Digital Studio, início' : 'AZAI Digital Studio, home'}><Mark id="gLogo" /><b>AZAI</b><span>Digital Studio</span></a>
             <div className="h-language-mobile" aria-label="Idioma / Language">
               <button
                 type="button"
                 className="h-language-trigger"
-                aria-haspopup="dialog"
+                aria-label={language === 'pt' ? 'Selecionar idioma' : 'Choose language'}
                 aria-expanded={languageOpen}
                 onClick={() => setLanguageOpen((open) => !open)}
               >
@@ -528,24 +509,25 @@ function App() {
                 <i aria-hidden="true">⌄</i>
               </button>
               {languageOpen && (
-                <div className="h-language-panel" role="dialog" aria-label="Selecionar idioma">
-                  <button type="button" className={language === 'pt' ? 'h-language-option selected' : 'h-language-option'} onClick={() => { setLanguage('pt'); setLanguageOpen(false) }}>
+                <div className="h-language-panel" role="group" aria-label={language === 'pt' ? 'Selecionar idioma' : 'Choose language'}>
+                  <button type="button" aria-pressed={language === 'pt'} className={language === 'pt' ? 'h-language-option selected' : 'h-language-option'} onClick={() => { setLanguage('pt'); setLanguageOpen(false) }}>
                     <span className="h-language-flag"><LanguageFlag country="br" /></span><b>Português</b>
                   </button>
-                  <button type="button" className={language === 'en' ? 'h-language-option selected' : 'h-language-option'} onClick={() => { setLanguage('en'); setLanguageOpen(false) }}>
+                  <button type="button" aria-pressed={language === 'en'} className={language === 'en' ? 'h-language-option selected' : 'h-language-option'} onClick={() => { setLanguage('en'); setLanguageOpen(false) }}>
                     <span className="h-language-flag"><LanguageFlag country="us" /></span><b>English</b>
                   </button>
                 </div>
               )}
             </div>
-            <nav className={menuOpen ? 'h-nav open' : 'h-nav'} aria-label="Menu principal">
-              {links.map(([href, label], i) => <a key={href} className="h-link" href={href} style={{ '--i': i } as CSSProperties} onClick={close}>{label}</a>)}
+            <a className="h-mobile-contact" href="#contato">{copy.contactShort} <Arrow /></a>
+            <nav className="h-nav" aria-label={language === 'pt' ? 'Menu principal' : 'Main menu'}>
+              {links.map(([href, label], i) => <a key={href} className="h-link" href={href} style={{ '--i': i } as CSSProperties} >{label}</a>)}
               <div className="h-language" aria-label="Idioma / Language">
                 <span>Idioma</span>
                 <button
                   type="button"
                   className="h-language-trigger"
-                  aria-haspopup="dialog"
+                  aria-label={language === 'pt' ? 'Selecionar idioma' : 'Choose language'}
                   aria-expanded={languageOpen}
                   onClick={() => setLanguageOpen((open) => !open)}
                 >
@@ -554,21 +536,21 @@ function App() {
                   <i aria-hidden="true">⌄</i>
                 </button>
                 {languageOpen && (
-                  <div className="h-language-panel" role="dialog" aria-label="Selecionar idioma">
-                    <button type="button" className={language === 'pt' ? 'h-language-option selected' : 'h-language-option'} onClick={() => { setLanguage('pt'); setLanguageOpen(false) }}>
+                  <div className="h-language-panel" role="group" aria-label={language === 'pt' ? 'Selecionar idioma' : 'Choose language'}>
+                    <button type="button" aria-pressed={language === 'pt'} className={language === 'pt' ? 'h-language-option selected' : 'h-language-option'} onClick={() => { setLanguage('pt'); setLanguageOpen(false) }}>
                       <span className="h-language-flag"><LanguageFlag country="br" /></span><b>Português</b>
                     </button>
-                    <button type="button" className={language === 'en' ? 'h-language-option selected' : 'h-language-option'} onClick={() => { setLanguage('en'); setLanguageOpen(false) }}>
+                    <button type="button" aria-pressed={language === 'en'} className={language === 'en' ? 'h-language-option selected' : 'h-language-option'} onClick={() => { setLanguage('en'); setLanguageOpen(false) }}>
                       <span className="h-language-flag"><LanguageFlag country="us" /></span><b>English</b>
                     </button>
                   </div>
                 )}
               </div>
-              <a className="h-btn h-btn-sm" href="#contato" onClick={close}>{copy.start} <Arrow /></a>
+              <a className="h-btn h-btn-sm" href="#contato" >{copy.start} <Arrow /></a>
             </nav>
           </header>
 
-          <main id="conteudo">
+          <main id="conteudo" tabIndex={-1}>
             <section className="h-hero" id="inicio">
               <div className="h-wrap">
                 <div className="h-hero-grid">
@@ -582,15 +564,17 @@ function App() {
                   <Reveal className="h-hero-vis" delay={0.2}>
                     <div
                       className="h-vis"
-                      aria-label="Composição interativa da identidade AZAI"
-                      onMouseMove={(event) => {
+                      aria-hidden="true"
+                      onPointerMove={(event) => {
+                        if (event.pointerType !== 'mouse') return
                         const rect = event.currentTarget.getBoundingClientRect()
-                        setMarkPointer({
-                          x: ((event.clientX - rect.left) / rect.width) * 100,
-                          y: ((event.clientY - rect.top) / rect.height) * 100,
-                        })
+                        event.currentTarget.style.setProperty('--mx', `${((event.clientX - rect.left) / rect.width) * 100}%`)
+                        event.currentTarget.style.setProperty('--my', `${((event.clientY - rect.top) / rect.height) * 100}%`)
                       }}
-                      style={{ '--mx': `${markPointer.x}%`, '--my': `${markPointer.y}%` } as CSSProperties}
+                      onPointerLeave={(event) => {
+                        event.currentTarget.style.removeProperty('--mx')
+                        event.currentTarget.style.removeProperty('--my')
+                      }}
                     >
                       <span className="h-orbit h-orbit-a" />
                       <span className="h-orbit h-orbit-b" />
@@ -643,8 +627,8 @@ function App() {
                 <div className="h-proj">
                   {projectsList.map((p, i) => (
                     <Reveal key={p.href} delay={i * 0.12} className="h-card">
-                      <a href={p.href} style={{ display: 'block' }} aria-label={`Ver modelo: ${p.title}`}>
-                        <div className="h-frame"><div className="h-bar"><i /><i /><i /><span>{language === 'pt' ? 'exemplo de site' : 'website example'}</span></div><div className="h-img"><ImagePlaceholder label={p.alt} language={language} /></div></div>
+                      <a href={p.href} style={{ display: 'block' }} aria-label={`${language === 'pt' ? 'Ver modelo' : 'View demo'}: ${p.title}`}>
+                        <div className="h-frame"><div className="h-bar"><i /><i /><i /><span>{language === 'pt' ? 'exemplo de site' : 'website example'}</span></div><div className="h-img"><DemoImage name={p.img} alt={p.alt} /><span className="h-demo-label">{copy.demoLabel}</span></div></div>
                         <div className="h-cap"><div><h3>{p.title}</h3><p>{p.type}</p></div><Arrow /></div>
                       </a>
                     </Reveal>
@@ -690,8 +674,8 @@ function App() {
                   ]).map(([q, a], i) => (
                     <Reveal key={q} delay={i * 0.06}>
                       <div className={openFaq === i ? 'h-faq open' : 'h-faq'}>
-                        <button onClick={() => setOpenFaq(openFaq === i ? -1 : i)} aria-expanded={openFaq === i}><span>{q}</span><i aria-hidden="true" /></button>
-                        <div className="h-faq-a"><div><p>{a}</p></div></div>
+                        <button id={`faq-question-${i}`} type="button" onClick={() => setOpenFaq(openFaq === i ? -1 : i)} aria-expanded={openFaq === i} aria-controls={`faq-answer-${i}`}><span>{q}</span><i aria-hidden="true" /></button>
+                        <div className="h-faq-a" id={`faq-answer-${i}`} role="region" aria-labelledby={`faq-question-${i}`} aria-hidden={openFaq !== i}><div><p>{a}</p></div></div>
                       </div>
                     </Reveal>
                   ))}
@@ -708,53 +692,29 @@ function App() {
                   <a className="h-link" href="mailto:azaidigitalstudio@gmail.com">azaidigitalstudio@gmail.com</a>
                 </Reveal>
                 <Reveal className="h-main" delay={0.1}>
-                  <form className="contact-form" action="https://formsubmit.co/azaidigitalstudio@gmail.com" method="POST" target="azai-form-submit" onSubmit={handleSubmit} noValidate>
-            <iframe name="azai-form-submit" title="Envio da solicitação" className="submit-frame" />
-            <input type="hidden" name="_subject" value="Nova solicitação AZAI" />
-            <input type="hidden" name="_replyto" value="" />
-            <input type="hidden" name="_template" value="table" />
-            <input type="hidden" name="_captcha" value="false" />
-            <input type="hidden" name="Recebido em" value="" />
-            {sendError && <div className="submit-error" role="alert"><b>{language === 'pt' ? 'Não foi possível concluir o envio' : 'The request could not be sent'}</b><span>{language === 'pt' ? 'Tente novamente ou use o e-mail abaixo.' : 'Please try again or use the email below.'}</span></div>}
-            <label>{copy.formName}<input name="name" autoComplete="name" placeholder={copy.formPlaceholderName} aria-invalid={!!errors.name} /><small>{errors.name}</small></label>
-            <label>{copy.formEmail}<input name="email" type="email" autoComplete="email" inputMode="email" placeholder="voce@empresa.com" aria-invalid={!!errors.email} /><small>{errors.email}</small></label>
-            <label>{copy.formPhone}
-              <input name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="(00) 00000-0000" aria-invalid={!!errors.phone} />
-              <small>{errors.phone}</small>
-            </label>
-            <label>{copy.formProject}
-              <select name="project" defaultValue="" aria-invalid={!!errors.project}>
-                <option value="" disabled>{copy.projectOptions[0]}</option>
-                <option>{copy.projectOptions[1]}</option><option>{copy.projectOptions[2]}</option><option>{copy.projectOptions[3]}</option><option>{copy.projectOptions[4]}</option>
-              </select>
-              <small>{errors.project}</small>
-            </label>
-            <fieldset className="maintenance-options">
-              <legend>{copy.maintenanceTitle}</legend>
-              <label className="maintenance-choice">
-                <input type="radio" name="maintenance" value={copy.maintenanceOneTimeValue} defaultChecked />
-                <span><b>{copy.maintenanceOneTime}</b><small>{copy.maintenanceOneTimeDescription}</small></span>
-              </label>
-              <label className="maintenance-choice featured-maintenance">
-                <input type="radio" name="maintenance" value={copy.maintenanceEssentialValue} />
-                <span>
-                  <b>{copy.maintenanceEssential} <strong>{language === 'pt' ? 'R$ 80/mês' : 'R$ 80/month'}</strong></b>
-                  <small>{copy.maintenanceEssentialDescription}</small>
-                </span>
-              </label>
-            </fieldset>
-            <label>{copy.formAbout}<textarea name="message" rows={4} placeholder={copy.formPlaceholderAbout} aria-invalid={!!errors.message} /><small>{errors.message}</small></label>
-            <button className="h-btn h-btn-block" type="submit" disabled={sending}>{sending ? copy.formSending : copy.formSend} <Arrow /></button>
-          </form>
+                  <form className="contact-form" ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={sending}>
+                    <div className="h-honeypot" aria-hidden="true"><label>Leave blank<input name="_honey" tabIndex={-1} autoComplete="off" /></label></div>
+                    {sendError && <div className="submit-error" role="alert"><b>{language === 'pt' ? 'Não conseguimos confirmar o envio' : 'We could not confirm your request'}</b><span>{language === 'pt' ? 'Seus dados foram preservados. Confira antes de tentar novamente ou envie e-mail diretamente.' : 'Your details are preserved. Check before retrying or email us directly.'}</span><a href="mailto:azaidigitalstudio@gmail.com">azaidigitalstudio@gmail.com</a></div>}
+                    <label>{copy.formName}<input name="name" autoComplete="name" required maxLength={100} placeholder={copy.formPlaceholderName} aria-invalid={!!errors.name} aria-describedby={errors.name ? 'error-name' : undefined} /><small id="error-name">{errors.name}</small></label>
+                    <label>{copy.formEmail}<input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} placeholder="voce@empresa.com" aria-invalid={!!errors.email} aria-describedby={errors.email ? 'error-email' : undefined} /><small id="error-email">{errors.email}</small></label>
+                    <label>{copy.formPhone}<input name="phone" type="tel" autoComplete="tel" inputMode="tel" required maxLength={32} placeholder={language === 'pt' ? '+55 11 99999-9999' : '+1 202 555 0100'} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? 'error-phone' : undefined} /><small id="error-phone">{errors.phone}</small></label>
+                    <label>{copy.formProject}<select name="project" defaultValue="" required aria-invalid={!!errors.project} aria-describedby={errors.project ? 'error-project' : undefined}><option value="" disabled>{copy.projectOptions[0]}</option>{projectIds.map((id, index) => <option key={id} value={id}>{copy.projectOptions[index + 1]}</option>)}</select><small id="error-project">{errors.project}</small></label>
+                    <fieldset className="maintenance-options"><legend>{copy.maintenanceTitle}</legend>
+                      <label className="maintenance-choice"><input type="radio" name="maintenance" value="one-time" defaultChecked /><span><b>{copy.maintenanceOneTime}</b><small>{copy.maintenanceOneTimeDescription}</small></span></label>
+                      <label className="maintenance-choice featured-maintenance"><input type="radio" name="maintenance" value="essential" /><span><b>{copy.maintenanceEssential} <strong>{language === 'pt' ? 'R$ 80/mês' : 'R$ 80/month'}</strong></b><small>{copy.maintenanceEssentialDescription}</small></span></label>
+                    </fieldset>
+                    <label>{copy.formAbout}<textarea name="message" rows={4} maxLength={2000} required placeholder={copy.formPlaceholderAbout} aria-invalid={!!errors.message} aria-describedby={errors.message ? 'error-message' : undefined} /><small id="error-message">{errors.message}</small></label>
+                    <p className="h-form-privacy">{copy.formPrivacy}</p>
+                    <label className="h-consent"><input type="checkbox" name="whatsappOptIn" value="yes" /><span>{copy.whatsappConsent}</span></label>
+                    <button className="h-btn h-btn-block" type="submit" disabled={sending} aria-live="polite">{sending ? copy.formSending : copy.formSend} <Arrow /></button>
+                  </form>
                 </Reveal>
               </div>
             </section>
           </main>
 
           {submitted && (
-            <div className="submit-modal" role="dialog" aria-modal="true" aria-labelledby="submit-title" onMouseDown={(event) => {
-              if (event.target === event.currentTarget) setSubmitted(false)
-            }}>
+            <dialog className="submit-modal" ref={successDialog} aria-labelledby="submit-title" onClose={() => setSubmitted(false)} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
               <m.div
                 className="submit-modal-card"
                 initial={{ opacity: 0, y: 24, scale: 0.96 }}
@@ -769,18 +729,18 @@ function App() {
                     <path className="submit-check" d="M38 51l8 8 17-18" />
                   </svg>
                 </div>
-                <p>{language === 'pt' ? 'Solicitação recebida' : 'Request received'}</p>
+                <p>{language === 'pt' ? 'Envio confirmado' : 'Submission confirmed'}</p>
                 <h2 id="submit-title">{language === 'pt' ? 'Seu projeto começou aqui.' : 'Your project starts here.'}</h2>
-                <span>{language === 'pt' ? 'A AZAI recebeu os detalhes e entrará em contato em breve.' : 'AZAI received your details and will get in touch soon.'}</span>
-                <button type="button" onClick={() => setSubmitted(false)}>{language === 'pt' ? 'Concluir' : 'Done'} <b>↗</b></button>
+                <span>{language === 'pt' ? 'O serviço de formulário aceitou sua solicitação. Acompanhe seu e-mail para os próximos passos.' : 'The form service accepted your request. Check your email for next steps.'}</span>
+                <button type="button" autoFocus onClick={() => successDialog.current?.close()}>{language === 'pt' ? 'Concluir' : 'Done'} <b>↗</b></button>
               </m.div>
-            </div>
+            </dialog>
           )}
 
           <footer className="h-foot">
             <div className="h-wrap">
-              <a className="h-logo" href="#inicio" aria-label="AZAI, início"><Mark id="gFoot" /><b>AZAI</b></a>
-              <span>© 2026 AZAI Digital Studio</span>
+              <a className="h-logo" href="#inicio" aria-label={language === 'pt' ? 'AZAI, início' : 'AZAI, home'}><Mark id="gFoot" /><b>AZAI</b></a>
+              <span>© {new Date().getFullYear()} AZAI Digital Studio</span>
               <div>
                 <a className="h-link" href="https://instagram.com/azaidigitalstudio?cnvx=OWJjaGFid2V6Ymo0&utm_source=qr" target="_blank" rel="noopener noreferrer">Instagram</a>
                 <a className="h-link" href="mailto:azaidigitalstudio@gmail.com">E-mail</a>
